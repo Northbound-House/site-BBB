@@ -504,6 +504,7 @@ Running `production` prints the cutover checklist for the steps a script can't d
 | `reviews.html` | Reviews | ✓ |
 | `contact.html` | Contact | ✓ |
 | `refer.html` | Refer & Earn | ✓ |
+| `seabound-news.html` | Seabound News | ✓ |
 | `journal.html` | Journal | ✓ |
 | `terms.html` | Terms & Conditions | — (`noindex, follow`) |
 | `404.html` | Not found | — |
@@ -532,6 +533,38 @@ resorts stayed at, or trips taken. The only personal claims are ones already
 established elsewhere on the site (the full-time RV, having sailed the ships).
 If you add a personal detail to a post, add it as your own — don't let a
 placeholder become a claim.
+
+## Seabound News
+
+Cruise industry announcements at `seabound-news.html`, with the three newest
+previewed on `cruises.html`. Each item is a short title, a summary in our own
+words, the date it was announced, and a link to the official source: the
+cruise line's newsroom, or CLIA and the like. Never a news site retelling it.
+
+The items live in [`data/seabound-news.json`](data/seabound-news.json), not in
+the page. To add one, add an entry and rebuild:
+
+```json
+{
+  "date": "2027-01-15",
+  "source": "Virgin Voyages",
+  "title": "Short headline in our words",
+  "summary": "One or two sentences on what it means for a traveler.",
+  "url": "https://the-official-press-release-page"
+}
+```
+
+Order in the file does not matter; the build sorts newest first. The build
+fails on a missing field, an unknown field, a date that is not `YYYY-MM-DD`, a
+URL that is not `https://`, or the same URL twice. Drop an item once it is out
+of date, especially a sale: the page says when each was announced, but a
+reader will still plan around an offer that has ended.
+
+The section is linked from the footer's Explore column rather than the top
+bar. Six links, the wordmark and the pinned CTA already fill the floating pill
+at its narrowest, and a seventh would overflow it between the tight band and
+`--bp-nav-menu`. Putting it in the top bar means dropping a link or retuning
+those locked values.
 
 ## Legacy URL redirects
 

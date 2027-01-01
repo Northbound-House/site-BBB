@@ -118,6 +118,8 @@ IMAGES = {
     "IMG_PAGEHERO_REVIEWS":   (unsplash("1559599189-fe84dea4eb79", 1920), None),
     "IMG_PAGEHERO_REFER":     (unsplash("1544644181-1484b3fdfc62", 1920), None),
     "IMG_PAGEHERO_HONEYMOON": ("/assets/img/bermuda.jpg", None),  # same withdrawn photo
+    # The cruises card photo at hero width, for Seabound News.
+    "IMG_PAGEHERO_NEWS":      (unsplash("1548574505-5e239809ee19", 1920), None),
 
     # --- BOUND promise cards ---------------------------------------------
     # Zac's own Canva artwork, exported 1080x1080. The five spell B-O-U-N-D and
@@ -385,6 +387,89 @@ def render_post_list():
 
 
 # =============================================================================
+# SEABOUND NEWS
+# =============================================================================
+# Cruise industry announcements, each linking to the cruise line's or the
+# association's own press release. The entries live in data/seabound-news.json
+# rather than in this file, so adding one is a four-line edit that never
+# touches code. Order in the file does not matter: the list is sorted newest
+# first here.
+#
+# Every entry needs all five fields. `summary` is written in our own words,
+# never pasted from the release, and `url` must be the official source page:
+# the line's newsroom, or CLIA and the like, not a news site retelling it.
+
+NEWS_FILE = ROOT / "data" / "seabound-news.json"
+NEWS_FIELDS = ("date", "source", "title", "summary", "url")
+NEWS_LATEST_COUNT = 3   # how many items the cruises page previews
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def load_news():
+    """Read and check data/seabound-news.json. A bad entry fails the build."""
+    try:
+        items = json.loads(NEWS_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        raise SystemExit(f"{NEWS_FILE.name}: not valid JSON ({err})")
+    if not isinstance(items, list) or not items:
+        raise SystemExit(f"{NEWS_FILE.name}: expected a non-empty list of entries")
+    seen = set()
+    for i, item in enumerate(items, start=1):
+        where = f"{NEWS_FILE.name} entry {i}"
+        missing = [f for f in NEWS_FIELDS if not str(item.get(f, "")).strip()]
+        if missing:
+            raise SystemExit(f"{where}: missing {', '.join(missing)}")
+        extra = set(item) - set(NEWS_FIELDS)
+        if extra:
+            raise SystemExit(f"{where}: unknown field {', '.join(sorted(extra))}")
+        if not DATE_RE.match(item["date"]):
+            raise SystemExit(f"{where}: date must be YYYY-MM-DD, got {item['date']!r}")
+        if not item["url"].startswith("https://"):
+            raise SystemExit(f"{where}: url must start with https://")
+        if item["url"] in seen:
+            raise SystemExit(f"{where}: the same url appears twice")
+        seen.add(item["url"])
+    return sorted(items, key=lambda n: n["date"], reverse=True)
+
+
+NEWS = load_news()
+
+
+def render_news_list(items):
+    """News cards, for seabound-news.html and the preview on cruises.html.
+
+    One link per card, on the line that names the source, so a screen reader
+    hears where the link goes rather than the headline twice.
+    """
+    out = []
+    for n in items:
+        out.append(
+            f'        <li class="news-card">\n'
+            f'          <p class="news-card__meta"><time datetime="{n["date"]}">'
+            f'{pretty_date(n["date"])}</time> &middot; {esc(n["source"])}</p>\n'
+            f'          <h3>{esc(n["title"])}</h3>\n'
+            f'          <p>{esc(n["summary"])}</p>\n'
+            f'          <a class="news-card__link" href="{attr_esc(n["url"])}" target="_blank" '
+            f'rel="noopener">Read the announcement from {esc(n["source"])}'
+            f'<span class="visually-hidden"> (opens in a new tab)</span></a>\n'
+            f'        </li>\n'
+        )
+    return "".join(out)
+
+
+def news_schema():
+    return {
+        "@type": "ItemList",
+        "name": "Seabound News",
+        "itemListOrder": "https://schema.org/ItemListOrderDescending",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": n["title"], "url": n["url"]}
+            for i, n in enumerate(NEWS, start=1)
+        ],
+    }
+
+
+# =============================================================================
 # PAGE TABLE
 # =============================================================================
 
@@ -560,6 +645,16 @@ PAGES = {
         ),
         sitemap=("0.6", "weekly"),
         schema=lambda: [breadcrumb("Journal", "journal.html"), blog_schema()],
+    ),
+    "seabound-news.html": dict(
+        path="seabound-news.html",
+        title="Seabound News: What's New in Cruising | Bora Bora Bound",
+        description=(
+            "New ships, new homeports, new itineraries and the sales worth knowing about, "
+            "each linked to the cruise line's or CLIA's own announcement."
+        ),
+        sitemap=("0.6", "weekly"),
+        schema=lambda: [breadcrumb("Seabound News", "seabound-news.html"), news_schema()],
     ),
     "terms.html": dict(
         path="terms.html",
@@ -1006,6 +1101,10 @@ def footer_block():
     # One row, present only while the journal is published.
     journal_link = ("" if JOURNAL_HIDDEN
                     else '              <li><a href="/journal.html">Journal</a></li>\n')
+    # Seabound News sits here rather than in the top bar: six links, the
+    # wordmark and the pinned CTA already fill the pill at its narrowest, and a
+    # seventh would overflow it between the tight band and --bp-nav-menu.
+    news_link = '              <li><a href="/seabound-news.html">Seabound News</a></li>\n'
     licenses = " &nbsp;|&nbsp; ".join(
         f"{name.split()[0]}: {value}" for name, value in LICENSES
     )
@@ -1038,7 +1137,7 @@ def footer_block():
             <summary><h2 class="footer-col__title" id="footer-explore">Explore</h2></summary>
             <nav aria-labelledby="footer-explore">
             <ul class="footer-links">
-{explore}{journal_link}            </ul>
+{explore}{news_link}{journal_link}            </ul>
             </nav>
           </details>
         </div>
@@ -1117,6 +1216,8 @@ def tokens():
         "LINKEDIN": LINKEDIN,
         "POST_LIST": render_post_list(),
         "REVIEW_CARDS": render_review_cards(),
+        "NEWS_LIST": render_news_list(NEWS),
+        "NEWS_LATEST": render_news_list(NEWS[:NEWS_LATEST_COUNT]),
         **image_tokens(),
     }
 
