@@ -685,6 +685,20 @@
   --marquee-boost-max:            6; /* most the scroll can multiply the drift by */
   --marquee-settle:            0.08; /* share of the gap closed each frame as the speed eases toward the scroll's — smaller = slower to react and to calm */
 
+  /* SEABOUND NEWS (news cards on seabound-news.html and cruises.html) ---
+     Added 1 January 2027, per the lock rule: new knobs, nothing retuned. */
+  --news-list-gap:           1.25rem; /* space between news cards */
+  --news-card-pad-y:          1.3rem; /* space above and below a card's text */
+  --news-card-pad-x:          1.6rem; /* space either side of a card's text */
+  --news-card-inner-gap:      0.5rem; /* space between the date, title, summary and link */
+  --news-meta-size:          0.74rem; /* size of the date and source line */
+  --news-meta-tracking:      0.14em; /* how spread out that line reads */
+  --news-title-size:         1.35rem; /* news headline size */
+  --news-title-tracking:     0.03em; /* letter spacing on news headlines */
+  --news-summary-size:       0.94rem; /* summary text size */
+  --news-link-size:          0.88rem; /* size of the "Read the announcement" link */
+  --news-more-gap:              2rem; /* space above the "See all" link under a preview */
+
   /* BREAKPOINTS — the numbers are repeated in the @media conditions
      further down, because @media cannot read a custom property.
      Change both. ------------------------------------------------- */
@@ -2772,6 +2786,50 @@ h1, h2 { text-transform: uppercase; }
 .post-card__media img { object-position: center 55%; }
 
 /* =================================================================
+   Seabound News — cards generated from data/seabound-news.json
+   ================================================================= */
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--news-list-gap);
+}
+.news-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--news-card-inner-gap);
+  padding: var(--news-card-pad-y) var(--news-card-pad-x);
+  background: var(--paper);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.news-card__meta {
+  margin: 0;
+  font-size: var(--news-meta-size);
+  letter-spacing: var(--news-meta-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shell.narrow .news-card h3 {
+  margin: 0;
+  font-size: var(--news-title-size);
+  letter-spacing: var(--news-title-tracking);
+}
+.news-card p { margin: 0; }
+.news-card > p:not(.news-card__meta) { color: var(--muted); font-size: var(--news-summary-size); }
+.news-card__link {
+  align-self: flex-start;
+  color: var(--link);
+  font-weight: 500;
+  font-size: var(--news-link-size);
+}
+.news-card__link::after { content: " \2197"; }
+.news-more { margin: var(--news-more-gap) 0 0; text-align: center; }
+
+/* =================================================================
    Tap targets
    -----------------------------------------------------------------
    WCAG 2.5.5 asks for 44x44 on every control. Twenty-six of them were
@@ -2842,6 +2900,7 @@ h1, h2 { text-transform: uppercase; }
   .cta-band__direct a,
   .contact-method__link,
   .link-cta,
+  .news-card__link,
   .inline-links a {
     display: inline-flex;
     align-items: center;

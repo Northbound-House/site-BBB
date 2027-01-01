@@ -1,0 +1,40 @@
+  <main id="main">
+  <section class="page-hero">
+    <div class="page-hero__bg" style="--page-img: url('{{IMG_PAGEHERO_NEWS}}')"></div>
+    <div class="shell">
+      <span class="eyebrow">Seabound News</span>
+      <h1>What's new at sea</h1>
+      <p>New ships, new homeports, new itineraries and the sales worth knowing about. Each one links to the cruise line's or the industry association's own announcement.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell narrow">
+      <div class="section-head reveal">
+        <span class="eyebrow">Latest</span>
+        <h2>From the cruise lines</h2>
+        <p>The date on each item is when it was announced. Fares and offers change, so ask me before you plan around one.</p>
+      </div>
+      <!-- Generated from data/seabound-news.json. Add an item there, not here. -->
+      <ul class="news-list">
+{{NEWS_LIST}}      </ul>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="cta-band__bg" style="--cta-img: url('{{IMG_HERO_HOME}}')"></div>
+    <div class="shell reveal">
+      <h2>See something you like?</h2>
+      <p>Tell me which sailing caught your eye. I'll tell you how it fits, and what I can add to the booking.</p>
+      <div class="cta-band__actions">
+        <a href="{{TERN_SCHEDULING}}" target="_blank" rel="noopener" class="btn btn--primary" data-cta="news-consult">Book a free consultation</a>
+        <a href="/contact.html" class="btn btn--ghost">Email or call instead</a>
+      </div>
+      <p class="cta-band__direct">
+        <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="tel:{{PHONE_E164}}">{{PHONE_DISPLAY}}</a>
+      </p>
+    </div>
+  </section>
+  </main>
