@@ -14,6 +14,7 @@ content, or the tables in this file for anything shared.
 To move between the staging subdomain and production, use tools/set-domain.sh.
 """
 
+import datetime
 import json
 import pathlib
 import re
@@ -1055,7 +1056,7 @@ def footer_block():
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© <span id="year">2026</span> {BUSINESS_NAME}. All rights reserved. &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; Conditions</a></span>
+        <span>© <span id="year">{datetime.date.today().year}</span> {BUSINESS_NAME}. All rights reserved. &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; Conditions</a></span>
         <span class="licenses">{licenses}</span>
       </div>
     </div>
